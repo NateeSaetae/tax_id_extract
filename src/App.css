@@ -165,6 +165,7 @@
   font-size: 13px;
   overflow-x: auto;
   font-family: 'Consolas', 'Monaco', monospace;
+  text-align: start;
 }
 
 /* Toggle Details */
@@ -173,4 +174,187 @@ details {
   color: #666;
   font-size: 0.9em;
   cursor: pointer;
+}
+
+.results-container {
+  width: 100%;
+  margin-top: 20px;
+}
+
+.result-box {
+  background-color: #f8f9fa;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 15px; /* เว้นระยะห่างระหว่างกล่องแต่ละหน้า */
+  text-align: left;
+}
+
+.page-header {
+  font-size: 1.1em;
+  color: #333;
+  border-bottom: 2px solid #007bff;
+  padding-bottom: 5px;
+  margin-bottom: 10px;
+}
+
+/* ส่วนแสดงจำนวนไฟล์ */
+.file-count {
+  margin-top: 10px;
+  font-size: 0.9em;
+  color: #666;
+}
+
+/* Wrapper รวมผลลัพธ์ทั้งหมด */
+.results-wrapper {
+  margin-top: 25px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* การ์ดผลลัพธ์ของแต่ละไฟล์ */
+.file-result-card {
+  border: 1px solid #ddd;
+  border-radius: 10px;
+  padding: 15px;
+  background-color: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.file-result-card.error {
+  border-color: #ffcccc;
+  background-color: #fff5f5;
+}
+
+/* หัวข้อไฟล์ */
+.file-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 2px solid #eee;
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+}
+
+.file-header h3 {
+  margin: 0;
+  font-size: 1.1em;
+  color: #333;
+}
+
+/* Badge สถานะไฟล์ */
+.status-badge {
+  font-size: 0.8em;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+.status-badge.success { background-color: #d4edda; color: #155724; }
+.status-badge.error { background-color: #f8d7da; color: #721c24; }
+
+/* กล่องย่อยของแต่ละหน้า (Page) */
+.page-result {
+  background-color: #f8f9fa;
+  border-left: 4px solid #007bff;
+  padding: 10px;
+  margin-bottom: 10px;
+  border-radius: 4px;
+}
+
+.page-info {
+  font-weight: bold;
+  margin-bottom: 8px;
+  color: #007bff;
+}
+
+.data-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 5px;
+  font-size: 0.95em;
+}
+
+.value.tax-id {
+  font-weight: bold;
+  color: #28a745;
+  font-family: monospace;
+  font-size: 1.1em;
+}
+
+.file-error {
+  color: red;
+  font-size: 0.9em;
+}
+
+/* ปรับขนาดการ์ดหลักให้กว้างขึ้นหน่อย */
+.main-card {
+  max-width: 900px; 
+}
+
+/* Container สำหรับจัดเรียง รูป กับ ข้อมูล ให้อยู่คู่กัน */
+.result-body-flex {
+  display: flex;
+  gap: 20px; /* ระยะห่างระหว่างรูปกับข้อมูล */
+  margin-top: 15px;
+}
+
+/* คอลัมน์ซ้าย: สำหรับรูป Preview */
+.preview-column {
+  flex: 0 0 150px; /* Fix ความกว้างไว้ที่ 150px */
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+/* ตัวรูปภาพ Preview */
+.result-preview-image {
+  width: 100%;
+  max-height: 250px; /* จำกัดความสูงไม่ให้ยาวเกินไป */
+  object-fit: contain; /* รักษาสัดส่วนรูป */
+  border-radius: 8px;
+  border: 2px solid #eee;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+/* กล่อง Placeholder กรณีเป็น PDF */
+.pdf-placeholder {
+  width: 150px;
+  height: 150px;
+  background-color: #f1f3f5;
+  color: #6c757d;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  border-radius: 8px;
+  border: 2px dashed #ced4da;
+  font-weight: bold;
+}
+
+/* คอลัมน์ขวา: สำหรับข้อมูล */
+.data-column {
+  flex: 1; /* ขยายให้เต็มพื้นที่ที่เหลือ */
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* ปรับขนาด text เล็กน้อย */
+.smaller-text {
+    font-size: 0.85em;
+}
+
+/* Responsive: ถ้าหน้าจอเล็ก ให้เรียงลงมาเป็นเเนวตั้ง */
+@media (max-width: 600px) {
+  .result-body-flex {
+    flex-direction: column;
+  }
+  .preview-column {
+    flex: 0 0 auto;
+    width: 100%;
+    margin-bottom: 15px;
+  }
+  .result-preview-image, .pdf-placeholder {
+      width: 200px; /* บนมือถือให้รูปใหญ่ขึ้นนิดนึง */
+      max-height: 300px;
+  }
 }
