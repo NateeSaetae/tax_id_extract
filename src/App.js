@@ -2,15 +2,15 @@ import React, { useState, useEffect } from 'react';
 import './App.css'; 
 
 function App() {
-  // เปลี่ยนโครงสร้าง State: เก็บทั้ง File Object และ Preview URL คู่กัน
   const [fileDataList, setFileDataList] = useState([]); 
   const [results, setResults] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const API_ENDPOINT = "https://zgmkfxzrdbmnu5mdx4mmtr4pau0wvmxx.lambda-url.us-east-1.on.aws/";
+  const API_ENDPOINT = "https://evdxlaygml.execute-api.us-east-1.amazonaws.com/prod/extract";
+  const API_KEY = "PDEjzlwE0p587PHUGTZXw6a39tncg6i96sCKYKWG"; 
 
-  // ✅ Cleanup Hook: ล้าง Memory เมื่อ Component ถูกทำลาย หรือมีการเปลี่ยนไฟล์ใหม่
+  // Cleanup Hook
   useEffect(() => {
     return () => {
       fileDataList.forEach(item => {
@@ -22,11 +22,8 @@ function App() {
   const handleFileChange = (e) => {
     if (e.target.files) {
       const filesArray = Array.from(e.target.files);
-      
-      // สร้างโครงสร้างข้อมูลใหม่ เก็บไฟล์คู่กับ Preview URL
       const newFileData = filesArray.map(file => ({
         fileObj: file,
-        // สร้าง URL เฉพาะถ้าเป็นรูปภาพ (PDF จะเป็น null)
         previewUrl: file.type.startsWith('image/') ? URL.createObjectURL(file) : null,
         isPdf: file.type.includes('pdf')
       }));
@@ -37,23 +34,30 @@ function App() {
     }
   };
 
-  // ฟังก์ชันย่อย: รับ fileData (ที่มีทั้งไฟล์และ URL)
   const processSingleFile = async (fileData) => {
     const file = fileData.fileObj;
     try {
       const response = await fetch(API_ENDPOINT, {
         method: 'POST',
-        headers: { 'Content-Type': file.type },
+        headers: {
+          'Content-Type': file.type,
+          'x-api-key': API_KEY
+        },
         body: file
       });
 
+      if (response.status === 403) {
+        throw new Error("Access Denied: API Key ไม่ถูกต้อง หรือโควต้าหมด");
+      }
+
       if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
+      
       const data = await response.json();
       if (data.error) throw new Error(data.error);
 
       return { 
         fileName: file.name, 
-        previewUrl: fileData.previewUrl, // ✅ ส่ง Preview URL กลับไปด้วย
+        previewUrl: fileData.previewUrl,
         isPdf: fileData.isPdf,
         status: 'success', 
         documents: data.documents || [] 
@@ -62,7 +66,7 @@ function App() {
     } catch (err) {
       return { 
         fileName: file.name, 
-        previewUrl: fileData.previewUrl, // ✅ ส่ง Preview URL กลับไปด้วยแม้จะ Error
+        previewUrl: fileData.previewUrl,
         isPdf: fileData.isPdf,
         status: 'error', 
         error: err.message,
@@ -82,7 +86,6 @@ function App() {
     setError(null);
 
     try {
-      // ยิง API พร้อมกันตามรายการใน fileDataList
       const uploadPromises = fileDataList.map(fileData => processSingleFile(fileData));
       const allResults = await Promise.all(uploadPromises);
       setResults(allResults);
@@ -98,8 +101,8 @@ function App() {
   return (
     <div className="app-container">
       <div className="card main-card">
-        <h1 className="header">AI Tax ID Extractor (Multi-File & Preview)</h1>
-        <p className="sub-header">Hybrid OCR System</p>
+        <h1 className="header">AI Tax ID Extractor (Commercial API)</h1>
+        <p className="sub-header">Hybrid OCR System via AWS API Gateway</p>
 
         {/* Upload Section */}
         <div className="upload-section">
@@ -140,31 +143,27 @@ function App() {
                 </span>
               </div>
 
-              {/* ✅ ส่วนแสดงผลลัพธ์แบบ Flex: ซ้ายรูป - ขวาข้อมูล */}
               <div className="result-body-flex">
                 
-                {/* --- คอลัมน์ซ้าย: รูป Preview --- */}
+                {/* Preview Column */}
                 <div className="preview-column">
                   {res.previewUrl ? (
                     <img src={res.previewUrl} alt={res.fileName} className="result-preview-image" />
                   ) : (
-                    // ถ้าเป็น PDF หรือไม่มีรูป ให้แสดง Placeholder
                     <div className="pdf-placeholder">
                       {res.isPdf ? "📄 PDF Document" : "No Preview"}
                     </div>
                   )}
                 </div>
 
-                {/* --- คอลัมน์ขวา: ข้อมูลที่ดึงได้ --- */}
+                {/* Data Column */}
                 <div className="data-column">
                   {res.status === 'error' && (
                     <div className="file-error">Error: {res.error}</div>
                   )}
 
-
                   {res.status === 'success' && res.documents.map((doc, docIndex) => (
                     <div key={docIndex} className="page-result">
-                      {/* <div className="page-info">📄 หน้าที่ {doc.page}</div> */}
                       
                       <div className="data-row">
                         <span className="label">Tax ID:</span>
@@ -189,7 +188,7 @@ function App() {
                     </div>
                   ))}
                 </div>
-              </div> {/* End result-body-flex */}
+              </div> 
 
             </div>
           ))}
