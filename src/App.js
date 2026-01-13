@@ -7,8 +7,8 @@ function App() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
 
-  const API_ENDPOINT = "https://evdxlaygml.execute-api.us-east-1.amazonaws.com/prod/extract";
-  const API_KEY = "PDEjzlwE0p587PHUGTZXw6a39tncg6i96sCKYKWG"; 
+  const API_ENDPOINT = process.env.REACT_APP_API_ENDPOINT
+  const API_KEY = process.env.REACT_APP_API_KEY
 
   // Cleanup Hook
   useEffect(() => {
